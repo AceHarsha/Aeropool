@@ -1,0 +1,260 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id                      String   @id @default(uuid())
+  fullName                String
+  displayName             String
+  email                   String   @unique
+  verificationMethod      String   // MOCK_LINKEDIN, MOCK_GOOGLE, MOCK_CORPORATE_EMAIL
+  verificationStatus      String   // VERIFIED, UNVERIFIED, PENDING
+  verificationIsSimulated Boolean  @default(true)
+  corporateDomain         String?
+  linkedinProfileUrl      String?
+  gender                  String   // MAN, WOMAN, NON_BINARY, UNDISCLOSED
+  genderPreference        String   // ANY, SAME_GENDER, WOMEN_ONLY
+  luggageSize             String   // SMALL, MEDIUM, LARGE
+  luggageUnits            Int      @default(2)
+  destinationZoneId       String?
+  rating                  Float    @default(5.0)
+  ratingIsSimulated       Boolean  @default(true)
+  completedRides          Int      @default(0)
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+
+  createdPools    Pool[]          @relation("PoolCreator")
+  poolMemberships PoolMember[]
+  fallbackOffers  FallbackOffer[]
+  trips           Trip[]
+  rideBookings    RideBooking[]
+
+  @@index([email])
+  @@index([verificationStatus])
+}
+
+model Flight {
+  id                     String   @id @default(uuid())
+  flightNumber           String
+  airline                String
+  originAirportCode      String
+  destinationAirportCode String
+  flightDate             String   // YYYY-MM-DD
+  scheduledDepartureAt   DateTime
+  scheduledArrivalAt     DateTime
+  estimatedArrivalAt     DateTime
+  pickupReadyAt          DateTime // estimatedArrivalAt + 25 minutes
+  arrivalTerminal        String
+  flightStatus           String   // SCHEDULED, DELAYED, LANDED
+  dataSource             String   @default("MOCK")
+  isSimulated            Boolean  @default(true)
+  createdAt              DateTime @default(now())
+
+  poolMembers PoolMember[]
+  trips       Trip[]
+
+  @@unique([flightNumber, flightDate])
+  @@index([flightNumber, flightDate])
+  @@index([destinationAirportCode, estimatedArrivalAt])
+}
+
+model Pool {
+  id                            String   @id @default(uuid())
+  poolCode                      String   @unique
+  createdByUserId               String
+  airportCode                   String
+  destinationZoneId             String
+  destinationZoneName           String
+  status                        String   // SEARCHING, OPEN, READY_TO_CONFIRM, CONFIRMED, CANCELLED, EXPIRED
+  vehicleType                   String   @default("Standard sedan")
+  maxPassengers                 Int      @default(4)
+  luggageCapacityUnits          Int      @default(6)
+  currentPassengers             Int      @default(0)
+  estimatedPickupAt             DateTime
+  estimatedTotalFarePaise       Int
+  estimatedIndividualFarePaise  Int
+  baseSoloFarePaise             Int
+  pickupZone                    String
+  createdAt                     DateTime @default(now())
+  updatedAt                     DateTime @updatedAt
+
+  createdBy User         @relation("PoolCreator", fields: [createdByUserId], references: [id])
+  members   PoolMember[]
+
+  @@index([airportCode, destinationZoneId, status])
+  @@index([estimatedPickupAt])
+}
+
+model PoolMember {
+  id                 String    @id @default(uuid())
+  poolId             String
+  userId             String
+  flightId           String
+  membershipStatus   String    // RESERVED, CONFIRMED, LEFT, CANCELLED
+  joinedAt           DateTime  @default(now())
+  confirmedAt        DateTime?
+  plannedAt          DateTime
+  guaranteeCutoffAt  DateTime
+  guaranteeEligible  Boolean
+  guaranteeStatus    String    // PROTECTED, POOL_CONFIRMED, FALLBACK_OFFERED, FALLBACK_ACCEPTED, INELIGIBLE, EXPIRED
+  estimatedFarePaise Int
+  fallbackStatus     String    @default("NONE") // NONE, OFFERED, ACCEPTED, EXPIRED
+
+  pool           Pool            @relation(fields: [poolId], references: [id], onDelete: Cascade)
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  flight         Flight          @relation(fields: [flightId], references: [id], onDelete: Cascade)
+  fallbackOffers FallbackOffer[]
+
+  @@unique([poolId, userId])
+  @@index([userId])
+  @@index([poolId])
+  @@index([guaranteeStatus])
+}
+
+model Trip {
+  id                String   @id @default(uuid())
+  userId            String
+  flightId          String
+  destinationZoneId String
+  luggageSize       String
+  genderPreference  String
+  plannedAt         DateTime
+  guaranteeCutoffAt DateTime
+  guaranteeEligible Boolean
+  status            String   @default("ACTIVE") // ACTIVE, COMPLETED, CANCELLED
+  createdAt         DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  flight Flight @relation(fields: [flightId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model FallbackOffer {
+  id                    String    @id @default(uuid())
+  userId                String
+  poolMemberId          String?
+  tripId                String?
+  offerType             String    // DISCOUNTED_SOLO_CAB, SHARED_AIRPORT_SHUTTLE
+  providerName          String
+  estimatedPricePaise   Int
+  estimatedWaitMinutes  Int
+  status                String    // OFFERED, ACCEPTED, DECLINED, EXPIRED
+  isSimulated           Boolean   @default(true)
+  offeredAt             DateTime  @default(now())
+  acceptedAt            DateTime?
+  reservationReference  String?
+
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  poolMember PoolMember? @relation(fields: [poolMemberId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+}
+
+model DemoClockState {
+  id               String   @id @default("singleton")
+  mockNow          DateTime
+  activeScenario   String   @default("SUCCESSFUL_POOL")
+  isClockAdvanced  Boolean  @default(false)
+  updatedAt        DateTime @updatedAt
+}
+
+model RideLocation {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  address   String
+  area      String
+  city      String   @default("Delhi NCR")
+  lat       Float
+  lng       Float
+  isPopular Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model RideDriver {
+  id           String   @id @default(uuid())
+  name         String
+  rating       Float    @default(4.8)
+  vehicleType  String   // BIKE, AUTO, CAB_MINI, CAB_SEDAN, CAB_SUV
+  vehicleModel String
+  vehiclePlate String
+  phone        String   @default("+91 98765 43210")
+  isAvailable  Boolean  @default(true)
+  isSimulated  Boolean  @default(true)
+  createdAt    DateTime @default(now())
+
+  bookings RideBooking[]
+}
+
+model RideBooking {
+  id                   String    @id @default(uuid())
+  bookingReference     String    @unique
+  userId               String
+  pickupLocationName   String
+  dropLocationName     String
+  vehicleType          String    // BIKE, AUTO, CAB_MINI, CAB_SEDAN, CAB_SUV
+  vehicleName          String
+  distanceKm           Float
+  estimatedFarePaise   Int
+  estimatedWaitMinutes Int
+  paymentMethod        String    @default("CASH") // CASH, MOCK_UPI
+  status               String    @default("REQUESTED") // REQUESTED, DRIVER_ASSIGNED, ARRIVING, ARRIVED, STARTED, COMPLETED, CANCELLED
+  pickupLocationId     String?
+  dropLocationId       String?
+  idempotencyKey       String?
+  scheduledAt          DateTime?
+  quoteId              String?
+  events               RideStatusEvent[]
+  driverId             String?
+  driverName           String?
+  driverRating         Float?
+  vehicleModel         String?
+  vehiclePlate         String?
+  userRating           Int?
+  cancelledAt          DateTime?
+  cancellationReason   String?
+  isSimulated          Boolean   @default(true)
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  user   User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  driver RideDriver? @relation(fields: [driverId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([status])
+  @@unique([userId, idempotencyKey])
+}
+
+model RideVehicle {
+  id String @id
+  name String
+  capacity Int
+  baseFarePaise Int
+  perKmPaise Int
+  platformFeePaise Int @default(0)
+  waitMinutes Int
+}
+
+model RideQuote {
+  id String @id @default(uuid())
+  pickupLocationName String
+  dropLocationName String
+  distanceKm Float
+  estimatesJson String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
+model RideStatusEvent {
+  id String @id @default(uuid())
+  bookingId String
+  status String
+  createdAt DateTime @default(now())
+  booking RideBooking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  @@index([bookingId, createdAt])
+}

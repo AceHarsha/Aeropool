@@ -1,0 +1,35 @@
+{
+  "name": "aeropool-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "db:generate": "npm run db:generate --workspace=apps/api",
+    "db:migrate": "npm run db:migrate --workspace=apps/api",
+    "db:seed": "npm run db:seed --workspace=apps/api",
+    "dev:api": "npm run dev --workspace=apps/api",
+    "dev:web": "npm run dev --workspace=apps/web",
+    "dev": "concurrently -k -n \"api,web\" -c \"blue,cyan\" \"npm run dev:api\" \"npm run dev:web\"",
+    "build": "npm run build --workspace=packages/shared && npm run build --workspace=apps/api && npm run build --workspace=apps/web",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "node scripts/test.mjs",
+    "build:mobile": "node scripts/build-mobile.mjs",
+    "android:sync": "npm exec --workspace=apps/web -- cap sync android",
+    "android:build": "bash scripts/build-android.sh",
+    "db:seed:city": "npm exec --workspace=apps/api -- tsx prisma/seed-city.ts",
+    "start:api": "npm run start --workspace=apps/api",
+    "qa:web": "node scripts/qa-web.mjs",
+    "qa:android": "node scripts/qa-android.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@types/supertest": "^7.2.1",
+    "concurrently": "^9.1.2",
+    "supertest": "^7.3.2",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.7"
+  }
+}
