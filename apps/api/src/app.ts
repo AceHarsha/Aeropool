@@ -6,9 +6,11 @@ import { errorHandler } from './middleware/errorHandler.js';
 export function createApp() {
   const app = express();
 
-  // Basic middleware
-  const origins = (process.env.CORS_ORIGIN || 'http://localhost:3000,http://localhost,https://localhost,capacitor://localhost').split(',').map(x => x.trim());
-  app.use(cors({ origin: (origin, cb) => cb(null, !origin || origins.includes(origin)) }));
+  // Enable CORS for all local and remote origins (web, mobile, emulators)
+  app.use(cors({
+    origin: true,
+    credentials: true,
+  }));
   app.use(express.json());
 
   // Request logger

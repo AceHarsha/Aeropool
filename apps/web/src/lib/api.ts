@@ -12,9 +12,17 @@ import {
 export function getApiBaseUrl() {
   if (typeof window !== 'undefined') {
     const configured = localStorage.getItem('aeropool_api_url');
-    if (configured) return configured;
+    if (configured && configured.trim()) return configured.trim();
+
+    // In native Capacitor on Android/iOS
+    if ((window as any).Capacitor?.isNativePlatform?.()) {
+      return 'http://10.0.2.2:4000/api/v1';
+    }
+
+    // In web browser: prefer relative /api/v1 which is proxied by Next.js to localhost:4000
+    return '/api/v1';
   }
-  return process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:4000/api/v1';
+  return process.env.NEXT_PUBLIC_API_BASE_URL || 'http://127.0.0.1:4000/api/v1';
 }
 
 class ApiClient {
@@ -32,15 +40,42 @@ class ApiClient {
   }
 
   async request<T>(path: string, options: RequestInit = {}): Promise<T> {
-    const url = `${getApiBaseUrl()}${path}`;
-    const res = await fetch(url, {
-      signal: AbortSignal.timeout(15000),
-      ...options,
-      headers: {
-        ...this.getHeaders(),
-        ...options.headers,
-      },
-    }).catch(() => { throw new Error('Cannot reach AeroPool. Check your connection and the backend address in Profile, then retry.'); });
+    const primaryBase = getApiBaseUrl();
+    const primaryUrl = `${primaryBase}${path}`;
+
+    let res: Response | null = null;
+    try {
+      res = await fetch(primaryUrl, {
+        signal: AbortSignal.timeout(10000),
+        ...options,
+        headers: {
+          ...this.getHeaders(),
+          ...options.headers,
+        },
+      });
+    } catch (primaryErr) {
+      // If primary relative /api/v1 failed, attempt direct port 4000 or vice versa
+      const fallbackUrl = primaryUrl.startsWith('/api/v1')
+        ? `http://localhost:4000/api/v1${path}`
+        : (primaryUrl.includes(':4000') ? `/api/v1${path}` : null);
+
+      if (fallbackUrl) {
+        try {
+          res = await fetch(fallbackUrl, {
+            signal: AbortSignal.timeout(10000),
+            ...options,
+            headers: {
+              ...this.getHeaders(),
+              ...options.headers,
+            },
+          });
+        } catch {}
+      }
+
+      if (!res) {
+        throw new Error('Cannot reach AeroPool. Check your connection and the backend address in Profile, then retry.');
+      }
+    }
 
     const data: ApiResponse<T> = await res.json().catch(() => ({
       success: false,
@@ -284,6 +319,23 @@ class ApiClient {
       active_scenario: string;
       is_clock_advanced: boolean;
     }>('/demo/status');
+  }
+
+  // Graftcode Energy Calculation
+  async getEnergyMonthlyBill(params?: { consumption?: number; tariff?: number; days?: number }) {
+    const query = new URLSearchParams();
+    if (params?.consumption != null) query.set('consumption', String(params.consumption));
+    if (params?.tariff != null) query.set('tariff', String(params.tariff));
+    if (params?.days != null) query.set('days', String(params.days));
+    const qs = query.toString() ? `?${query.toString()}` : '';
+    return this.request<{
+      consumption: number;
+      tariff: number;
+      days: number;
+      monthly_bill: number;
+      formatted_bill: number;
+      host: string;
+    }>(`/energy/monthly-bill${qs}`);
   }
 }
 

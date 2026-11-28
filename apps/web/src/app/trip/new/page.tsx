@@ -34,6 +34,13 @@ export default function TripSetupScreen() {
   const handleSyncFlight = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+
+    if (!user && !localStorage.getItem('aeropool_token')) {
+      setError('Please sign in with a demo profile before setting up an airport pool.');
+      router.push('/login');
+      return;
+    }
+
     setIsLoading(true);
 
     try {
@@ -83,7 +90,8 @@ export default function TripSetupScreen() {
         </div>
       )}
 
-      <form onSubmit={handleSyncFlight} className="space-y-3.5">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <form onSubmit={handleSyncFlight} className="lg:col-span-7 space-y-3.5">
         {/* Flight Number & Date */}
         <div className="bg-surface rounded-2xl p-4 border border-gray-200 shadow-sm space-y-3">
           <div className="flex items-center space-x-2 text-xs font-bold text-navy-900">
@@ -96,6 +104,7 @@ export default function TripSetupScreen() {
               <label className="text-[11px] font-medium text-gray-500 mb-1 block">Flight Number</label>
               <input
                 type="text"
+                name="flight_number"
                 value={flightNumber}
                 onChange={(e) => setFlightNumber(e.target.value.toUpperCase())}
                 placeholder="e.g. AP101"
@@ -238,6 +247,26 @@ export default function TripSetupScreen() {
           )}
         </button>
       </form>
+
+      {/* Right Column: Explanatory & Guarantee Overview */}
+      <div className="lg:col-span-5 space-y-4">
+        <div className="service-card city-stack space-y-3 shadow-sm">
+          <h3 className="text-base font-bold text-navy-900">How FlightSync Works</h3>
+          <p className="text-xs text-gray-600 leading-relaxed">
+            When your flight lands, baggage claim typically takes 25 minutes. AeroPool matches you with co-travellers on flights landing in the same 30-minute window heading towards the same destination zone.
+          </p>
+          <div className="bg-sky-50 p-3.5 rounded-xl border border-sky-100 text-xs text-sky-900 space-y-1.5">
+            <div className="font-bold flex items-center gap-1.5">
+              <ShieldCheck className="w-4 h-4 text-sky-600" />
+              <span>T-45 Guarantee Active</span>
+            </div>
+            <p className="text-[11px] text-sky-800">
+              If no compatible pool forms by 45 minutes prior to departure, a solo cab or airport shuttle fallback is automatically dispatched.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
     </div>
   );
 }

@@ -70,6 +70,8 @@ export function AeroPoolProvider({ children }: { children: React.ReactNode }) {
     }
     setRestored(true);
     refreshDemoStatus();
+    const timer = setInterval(refreshDemoStatus, 5000);
+    return () => clearInterval(timer);
   }, []);
 
   // Sync to localStorage

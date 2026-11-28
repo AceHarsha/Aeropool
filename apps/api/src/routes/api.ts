@@ -58,6 +58,31 @@ apiRouter.post('/demo/advance-clock', advanceClock);
 apiRouter.post('/demo/reset', resetDemo);
 apiRouter.get('/demo/status', getDemoStatus);
 
+// Graftcode Energy Calculation Endpoint
+apiRouter.get('/energy/monthly-bill', async (req, res, next) => {
+  try {
+    const { BillingLogic, GraftConfig } = await import('@graft/nuget-energypriceservice');
+    GraftConfig.host = 'wss://g-d-ca-polc-demo-ecbe-01.nicedesert-fa74799d.polandcentral.azurecontainerapps.io/ws';
+    const consumption = Number(req.query.consumption) || 88.4;
+    const tariff = Number(req.query.tariff) || 1.4;
+    const days = Number(req.query.days) || 23;
+    const bill = await BillingLogic.calculateMonthlyBill(consumption, tariff, days);
+    res.json({
+      success: true,
+      data: {
+        consumption,
+        tariff,
+        days,
+        monthly_bill: bill,
+        formatted_bill: Number(bill.toFixed(2)),
+        host: GraftConfig.host,
+      },
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
 apiRouter.post('/auth/guest', guestLogin);
 apiRouter.get('/rides/vehicle-types', city.getVehicleTypes);
 apiRouter.get('/rides/locations', city.getLocations);

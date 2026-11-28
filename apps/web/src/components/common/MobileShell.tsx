@@ -17,7 +17,7 @@ export function MobileShell() {
     });
     return () => { back.then(listener => listener.remove()); };
   }, [path, router]);
-  return <nav className="bottom-nav" aria-label="Main navigation">
+  return <nav className="bottom-nav md:hidden" aria-label="Main navigation">
     {[["/", "Home", Home], ["/rides", "My Rides", Car], ["/activity", "Activity", Activity], ["/profile", "Profile", User]].map(([href, label, Icon]: any) =>
       <Link href={href} key={href} aria-current={path === href ? 'page' : undefined}><Icon size={20} /><span>{label}</span></Link>)}
   </nav>;

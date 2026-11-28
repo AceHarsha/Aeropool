@@ -4,6 +4,7 @@ import { MobileShell } from '@/components/common/MobileShell';
 import { AeroPoolProvider } from '@/lib/context';
 import { DemoTopBar } from '@/components/common/DemoTopBar';
 import { Header } from '@/components/common/Header';
+import { AeroBot } from '@/components/chatbot/AeroBot';
 
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#2563EB' };
 
@@ -25,11 +26,12 @@ export default function RootLayout({
           <div className="flex flex-col min-h-screen">
             <DemoTopBar />
             <Header />
-            <main className="flex-1 max-w-md w-full mx-auto px-4 pb-12 pt-3">
+            <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20 md:pb-12 pt-4">
               {children}
             </main>
           </div>
           <MobileShell />
+          <AeroBot />
         </AeroPoolProvider>
       </body>
     </html>

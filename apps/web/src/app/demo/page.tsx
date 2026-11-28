@@ -15,6 +15,10 @@ export default function DemoControlScreen() {
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  React.useEffect(() => {
+    refreshDemoStatus();
+  }, []);
+
   const handleReset = async () => {
     try {
       setIsLoading(true);
@@ -117,61 +121,76 @@ export default function DemoControlScreen() {
         </div>
       )}
 
-      {/* Current Simulated Clock Status Card */}
-      <div className="bg-surface rounded-2xl p-4 border border-gray-200 shadow-sm space-y-3">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-bold text-gray-500">Current Server Mock Clock</span>
-          <span className="text-[10px] bg-sky-100 text-sky-800 px-2 py-0.5 rounded-full font-bold">
-            {demoStatus?.activeScenario || 'SUCCESSFUL_POOL'}
-          </span>
-        </div>
+      {/* Desktop Responsive Split Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Left Column: Clock and Demo Reset Controls */}
+        <div className="lg:col-span-5 space-y-4">
+          {/* Current Simulated Clock Status Card */}
+          <div className="bg-surface rounded-2xl p-4 border border-gray-200 shadow-sm space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-gray-500">Current Server Mock Clock</span>
+              <span className="text-[10px] bg-sky-100 text-sky-800 px-2 py-0.5 rounded-full font-bold">
+                {demoStatus?.activeScenario || 'SUCCESSFUL_POOL'}
+              </span>
+            </div>
 
-        <div className="flex items-baseline space-x-2">
-          <span className="text-3xl font-black text-navy-900 tabular-nums">
-            {formattedTime}
-          </span>
-          <span className="text-xs text-gray-400 font-semibold">Asia/Kolkata (IST)</span>
-        </div>
+            <div className="flex items-baseline space-x-2">
+              <span className="text-3xl font-black text-navy-900 tabular-nums">
+                {formattedTime}
+              </span>
+              <span className="text-xs text-gray-400 font-semibold">Asia/Kolkata (IST)</span>
+            </div>
 
-        {/* Clock Advancement Buttons */}
-        <div className="pt-2 border-t border-gray-100">
-          <label className="text-[11px] font-semibold text-gray-600 mb-1.5 block">
-            Advance Simulated Clock:
-          </label>
-          <div className="grid grid-cols-3 gap-2">
-            <button
-              onClick={() => handleAdvanceClock(15)}
-              disabled={isLoading}
-              className="p-2 rounded-xl bg-gray-50 hover:bg-gray-100 border border-gray-200 text-xs font-semibold text-gray-800 transition-colors flex items-center justify-center space-x-1"
-            >
-              <FastForward className="w-3.5 h-3.5 text-navy-700" />
-              <span>+15m</span>
-            </button>
+            {/* Clock Advancement Buttons */}
+            <div className="pt-2 border-t border-gray-100">
+              <label className="text-[11px] font-semibold text-gray-600 mb-1.5 block">
+                Advance Simulated Clock:
+              </label>
+              <div className="grid grid-cols-3 gap-2">
+                <button
+                  onClick={() => handleAdvanceClock(15)}
+                  disabled={isLoading}
+                  className="p-2 rounded-xl bg-gray-50 hover:bg-gray-100 border border-gray-200 text-xs font-semibold text-gray-800 transition-colors flex items-center justify-center space-x-1"
+                >
+                  <FastForward className="w-3.5 h-3.5 text-navy-700" />
+                  <span>+15m</span>
+                </button>
 
-            <button
-              onClick={() => handleAdvanceClock(45)}
-              disabled={isLoading}
-              className="p-2 rounded-xl bg-gray-50 hover:bg-gray-100 border border-gray-200 text-xs font-semibold text-gray-800 transition-colors flex items-center justify-center space-x-1"
-            >
-              <FastForward className="w-3.5 h-3.5 text-navy-700" />
-              <span>+45m</span>
-            </button>
+                <button
+                  onClick={() => handleAdvanceClock(45)}
+                  disabled={isLoading}
+                  className="p-2 rounded-xl bg-gray-50 hover:bg-gray-100 border border-gray-200 text-xs font-semibold text-gray-800 transition-colors flex items-center justify-center space-x-1"
+                >
+                  <FastForward className="w-3.5 h-3.5 text-navy-700" />
+                  <span>+45m</span>
+                </button>
 
-            <button
-              onClick={() => handleAdvanceClock(76)}
-              disabled={isLoading}
-              className="p-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-xs font-bold text-amber-900 transition-colors flex items-center justify-center space-x-1"
-            >
-              <ShieldAlert className="w-3.5 h-3.5 text-amber-600" />
-              <span>Pass T-45 (+76m)</span>
-            </button>
+                <button
+                  onClick={() => handleAdvanceClock(76)}
+                  disabled={isLoading}
+                  className="p-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-xs font-bold text-amber-900 transition-colors flex items-center justify-center space-x-1"
+                >
+                  <ShieldAlert className="w-3.5 h-3.5 text-amber-600" />
+                  <span>Pass T-45</span>
+                </button>
+              </div>
+            </div>
           </div>
-        </div>
-      </div>
 
-      {/* Scenario Selectors */}
-      <div className="space-y-2.5">
-        <div className="text-xs font-bold text-navy-900">Select Deterministic Scenario</div>
+          {/* Reset Demo Fixtures Button */}
+          <button
+            onClick={handleReset}
+            disabled={isLoading}
+            className="w-full p-3.5 rounded-2xl bg-gray-50 hover:bg-gray-100 border border-gray-200 text-xs font-bold text-gray-700 transition-colors flex items-center justify-center space-x-2 shadow-sm"
+          >
+            <RotateCcw className="w-4 h-4 text-gray-500" />
+            <span>Reset Demo Data & Clock to Initial State</span>
+          </button>
+        </div>
+
+        {/* Right Column: Scenario Selectors */}
+        <div className="lg:col-span-7 space-y-3">
+          <div className="text-xs font-bold text-navy-900 uppercase tracking-wider">Select Deterministic Scenario</div>
 
         {/* Scenario 1: Successful Pool */}
         <button
@@ -212,18 +231,7 @@ export default function DemoControlScreen() {
           </div>
           <Play className="w-4 h-4 text-amber-600 ml-2 flex-shrink-0" />
         </button>
-      </div>
-
-      {/* Reset Demo Button */}
-      <div className="pt-2">
-        <button
-          onClick={handleReset}
-          disabled={isLoading}
-          className="w-full py-3 bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold text-xs rounded-xl transition-colors flex items-center justify-center space-x-2 border border-gray-300"
-        >
-          <RotateCcw className="w-3.5 h-3.5 text-gray-600" />
-          <span>Reset All Demo Data & Clock to Initial</span>
-        </button>
+        </div>
       </div>
     </div>
   );

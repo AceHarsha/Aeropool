@@ -1,0 +1,62 @@
+[
+  {
+    "id": "BUG-CLOCK-01",
+    "severity": "Medium",
+    "route": "/",
+    "steps": "Load home page and observe top IST clock over 2 seconds",
+    "expected": "Clock should display live IST time and tick every second",
+    "actual": "Clock text is \"02:14 pm IST\" and does not advance by seconds",
+    "rootCause": "DemoTopBar only formats mockNow without a 1-second active ticker interval",
+    "screenshot": "clock-desktop-1440.png"
+  },
+  {
+    "id": "BUG-LAYOUT-01",
+    "severity": "High",
+    "route": "/",
+    "steps": "Load application at 1440x900 desktop viewport",
+    "expected": "App should expand to a full-width/centered responsive container (max-w-7xl) with multi-column layout and top desktop navigation",
+    "actual": "App is constrained inside a narrow mobile column (max-w-md: 448px) with a mobile bottom tab bar",
+    "rootCause": "Layout uses hardcoded max-w-md and fixed bottom-nav without responsive desktop breakpoints",
+    "screenshot": "layout-desktop-1440.png"
+  },
+  {
+    "id": "BUG-CLOCK-01",
+    "severity": "Medium",
+    "route": "/",
+    "steps": "Load home page and observe top IST clock over 2 seconds",
+    "expected": "Clock should display live IST time and tick every second",
+    "actual": "Clock text is \"02:14 pm IST\" and does not advance by seconds",
+    "rootCause": "DemoTopBar only formats mockNow without a 1-second active ticker interval",
+    "screenshot": "clock-desktop-1280.png"
+  },
+  {
+    "id": "BUG-LAYOUT-01",
+    "severity": "High",
+    "route": "/",
+    "steps": "Load application at 1280x720 desktop viewport",
+    "expected": "App should expand to a full-width/centered responsive container (max-w-7xl) with multi-column layout and top desktop navigation",
+    "actual": "App is constrained inside a narrow mobile column (max-w-md: 448px) with a mobile bottom tab bar",
+    "rootCause": "Layout uses hardcoded max-w-md and fixed bottom-nav without responsive desktop breakpoints",
+    "screenshot": "layout-desktop-1280.png"
+  },
+  {
+    "id": "BUG-CLOCK-01",
+    "severity": "Medium",
+    "route": "/",
+    "steps": "Load home page and observe top IST clock over 2 seconds",
+    "expected": "Clock should display live IST time and tick every second",
+    "actual": "Clock text is \"02:59 pm IST\" and does not advance by seconds",
+    "rootCause": "DemoTopBar only formats mockNow without a 1-second active ticker interval",
+    "screenshot": "clock-tablet-768.png"
+  },
+  {
+    "id": "BUG-CLOCK-01",
+    "severity": "Medium",
+    "route": "/",
+    "steps": "Load home page and observe top IST clock over 2 seconds",
+    "expected": "Clock should display live IST time and tick every second",
+    "actual": "Clock text is \"02:37 pm IST\" and does not advance by seconds",
+    "rootCause": "DemoTopBar only formats mockNow without a 1-second active ticker interval",
+    "screenshot": "clock-mobile-390.png"
+  }
+]
