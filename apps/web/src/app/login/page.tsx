@@ -75,13 +75,6 @@ export default function LoginScreen() {
       return;
     }
 
-    const freeDomains = ['gmail.com', 'yahoo.com', 'hotmail.com', 'outlook.com', 'icloud.com', 'aol.com', 'mail.com', 'proton.me', 'protonmail.com'];
-    const domain = trimmed.split('@')[1];
-    if (freeDomains.includes(domain)) {
-      setError('Please use an official corporate or work email domain (e.g. name@company.com). Free personal email providers are not eligible for verified corporate pooling.');
-      return;
-    }
-
     try {
       setLoadingKey('custom');
       setError(null);
@@ -172,11 +165,11 @@ export default function LoginScreen() {
             ))}
           </div>
 
-          {/* Custom Work Email Form */}
+          {/* Custom Email Form */}
           <div className="bg-surface rounded-2xl p-5 border border-gray-200 space-y-3 shadow-sm">
             <div className="text-xs font-bold text-gray-700 flex items-center space-x-2">
               <Briefcase className="w-4 h-4 text-gray-500" />
-              <span>Or sign in with corporate email</span>
+              <span>Or sign in with email</span>
             </div>
 
             <form onSubmit={handleCustomLogin} className="space-y-3">
@@ -184,7 +177,7 @@ export default function LoginScreen() {
                 type="email"
                 value={customEmail}
                 onChange={(e) => setCustomEmail(e.target.value)}
-                placeholder="you@company.com"
+                placeholder="you@gmail.com or company email"
                 className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-electric-500"
               />
               <button
@@ -192,7 +185,7 @@ export default function LoginScreen() {
                 disabled={!customEmail || loadingKey !== null}
                 className="w-full py-2.5 bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold rounded-xl transition-colors disabled:opacity-50"
               >
-                {loadingKey === 'custom' ? 'Verifying...' : 'Continue with Work Email'}
+                {loadingKey === 'custom' ? 'Verifying...' : 'Continue with Email'}
               </button>
             </form>
           </div>

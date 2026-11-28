@@ -85,7 +85,12 @@ export default function DemoControlScreen() {
         minute: '2-digit',
         hour12: true,
       })
-    : '--:--';
+    : new Date().toLocaleTimeString('en-IN', {
+        timeZone: 'Asia/Kolkata',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true,
+      });
 
   return (
     <div className="space-y-4 pt-1">

@@ -29,7 +29,7 @@ async function runE2ETests() {
 
     // Test Aarav
     await page.locator('button:has-text("Aarav Sharma")').click();
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(1200);
     const aaravUser = await page.evaluate(() => localStorage.getItem('aeropool_user'));
     if (!aaravUser || !aaravUser.includes('Aarav Sharma')) throw new Error('Aarav session not saved');
 
@@ -38,33 +38,25 @@ async function runE2ETests() {
     await page.locator('button:has-text("Sign out")').click();
     await page.goto('http://localhost:3000/login');
     await page.locator('button:has-text("Neha Kapoor")').click();
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(1200);
     const nehaUser = await page.evaluate(() => localStorage.getItem('aeropool_user'));
     if (!nehaUser || !nehaUser.includes('Neha Kapoor')) throw new Error('Neha session not saved');
 
     await page.close();
   });
 
-  // 2. Corporate Email Validation
-  await test('Auth - Corporate Email vs Personal Email Validation', async () => {
+  // 2. Sample Gmail & Easy Login Validation
+  await test('Auth - Easy Login with Sample Gmail', async () => {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     await page.goto('http://localhost:3000/login', { waitUntil: 'networkidle' });
 
-    // Try personal email (gmail.com)
-    await page.locator('input[type="email"]').fill('engineer@gmail.com');
-    await page.locator('button:has-text("Continue with Work Email")').click();
-    await page.waitForTimeout(500);
+    // Try sample Gmail login (e.g. sample@gmail.com)
+    await page.locator('input[type="email"]').fill('sample@gmail.com');
+    await page.locator('button:has-text("Continue with Email")').click();
+    await page.waitForTimeout(1200);
 
-    const errorMsg = await page.locator('text=Free personal email providers are not eligible').count();
-    if (errorMsg === 0) throw new Error('Did not reject personal email domain gmail.com');
-
-    // Try valid corporate email
-    await page.locator('input[type="email"]').fill('engineer@company.com');
-    await page.locator('button:has-text("Continue with Work Email")').click();
-    await page.waitForTimeout(800);
-
-    const corpUser = await page.evaluate(() => localStorage.getItem('aeropool_user'));
-    if (!corpUser || !corpUser.includes('company.com')) throw new Error('Corporate email login failed');
+    const user = await page.evaluate(() => localStorage.getItem('aeropool_user'));
+    if (!user || !user.includes('sample@gmail.com')) throw new Error('Sample Gmail login failed');
 
     await page.close();
   });

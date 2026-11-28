@@ -16,6 +16,11 @@ const GraftEnergy = dynamic(() => import('@/components/energy/GraftEnergy'), {
   ),
 });
 
+const GraftApp = dynamic(() => import('@/components/energy/GraftApp'), {
+  ssr: false,
+  loading: () => <div className="text-xs text-gray-400">Loading Graft App...</div>,
+});
+
 export default function EnergyPage() {
   return (
     <div className="space-y-4 pt-1 max-w-md mx-auto">
@@ -35,6 +40,13 @@ export default function EnergyPage() {
             Energy Price Service
           </h1>
         </div>
+      </div>
+
+      <div className="bg-surface rounded-2xl p-4 border border-gray-200 shadow-sm text-center">
+        <span className="text-[10px] font-bold text-sky-600 uppercase tracking-wider block mb-1">
+          Graftcode React Hello World
+        </span>
+        <GraftApp />
       </div>
 
       <GraftEnergy />
