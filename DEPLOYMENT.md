@@ -51,8 +51,8 @@ Per safety policy, no ScamSathi cloud resources were modified, no paid resources
 cd backend/aeropool/aeropool_server
 
 # 1. Provision & link dedicated AeroPool Serverpod Cloud project
-scloud project create aeropool
-scloud db enable --project aeropool   # or enable managed Postgres via scloud launch
+scloud project create aeropool --enable-db --plan starter
+scloud project link aeropool
 
 # 2. Configure dedicated AeroPool Upstash Redis (TLS TCP)
 scloud password set --project aeropool redis "<AEROPOOL_UPSTASH_PASSWORD>"
