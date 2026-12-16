@@ -1,0 +1,10 @@
+class: RideQuote
+table: ride_quote
+fields:
+  externalId: String, unique
+  pickupLocationName: String
+  dropLocationName: String
+  distanceKm: double
+  estimatesJson: String
+  expiresAt: DateTime
+  createdAt: DateTime, default=now

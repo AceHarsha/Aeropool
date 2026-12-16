@@ -1,0 +1,48 @@
+services:
+  # Development services (isolated from ScamSathi ports 8090/8091)
+  postgres:
+    container_name: aeropool_postgres
+    image: ghcr.io/serverpod/postgres:16
+    ports:
+      - "8092:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: aeropool
+      POSTGRES_PASSWORD: "RAJWMvrtIhhF1j3VrhVQexlYieSitdp1"
+    volumes:
+      - aeropool_data:/var/lib/postgresql/data
+
+  redis:
+    container_name: aeropool_redis
+    image: redis:6.2.6
+    ports:
+      - "8093:6379"
+    command: redis-server --requirepass "EIlh1a9DLYBkLEGx6sbh5VSt4ha8i0MX"
+    environment:
+      - REDIS_REPLICATION_MODE=master
+
+  # Test services (isolated from ScamSathi test ports 9090/9091)
+  postgres_test:
+    container_name: aeropool_postgres_test
+    image: ghcr.io/serverpod/postgres:16
+    ports:
+      - "9092:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: aeropool_test
+      POSTGRES_PASSWORD: "fSjU-a330rbTD7-KIwYfbOl97oIVzvC-"
+    volumes:
+      - aeropool_test_data:/var/lib/postgresql/data
+
+  redis_test:
+    container_name: aeropool_redis_test
+    image: redis:6.2.6
+    ports:
+      - "9093:6379"
+    command: redis-server --requirepass "0N_WpmONHnRU21T8iD5pz9JrZuiNNW_A"
+    environment:
+      - REDIS_REPLICATION_MODE=master
+
+volumes:
+  aeropool_data:
+  aeropool_test_data:

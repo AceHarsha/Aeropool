@@ -1,0 +1,36 @@
+# Local development configuration (isolated ports from ScamSathi AI)
+apiServer:
+  port: 8085
+  publicHost: localhost
+  publicPort: 8085
+  publicScheme: http
+
+insightsServer:
+  port: 8086
+  publicHost: localhost
+  publicPort: 8086
+  publicScheme: http
+
+webServer:
+  port: 8084
+  publicHost: localhost
+  publicPort: 8084
+  publicScheme: http
+
+database:
+  host: localhost
+  port: 8092
+  name: aeropool
+  user: postgres
+
+redis:
+  enabled: true
+  host: localhost
+  port: 8093
+
+maxRequestSize: 2097152
+
+sessionLogs:
+  persistentEnabled: true
+  consoleEnabled: true
+  consoleLogFormat: text

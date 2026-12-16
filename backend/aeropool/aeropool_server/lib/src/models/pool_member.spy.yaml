@@ -1,0 +1,29 @@
+class: PoolMember
+table: pool_member
+fields:
+  externalId: String, unique
+  poolRowId: int, relation(parent=pool, onDelete=Cascade)
+  userRowId: int, relation(parent=aero_user, onDelete=Cascade)
+  flightRowId: int, relation(parent=flight, onDelete=Cascade)
+  poolId: String
+  userId: String
+  flightId: String
+  membershipStatus: String
+  joinedAt: DateTime, default=now
+  confirmedAt: DateTime?
+  plannedAt: DateTime
+  guaranteeCutoffAt: DateTime
+  guaranteeEligible: bool
+  guaranteeStatus: String
+  estimatedFarePaise: int
+  fallbackStatus: String, default='NONE'
+indexes:
+  pool_member_pool_user_uq:
+    fields: poolId, userId
+    unique: true
+  pool_member_user_idx:
+    fields: userId
+  pool_member_pool_idx:
+    fields: poolId
+  pool_member_guarantee_idx:
+    fields: guaranteeStatus

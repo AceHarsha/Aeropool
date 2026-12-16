@@ -1,0 +1,24 @@
+class: Flight
+table: flight
+fields:
+  externalId: String, unique
+  flightNumber: String
+  airline: String
+  originAirportCode: String
+  destinationAirportCode: String
+  flightDate: String
+  scheduledDepartureAt: DateTime
+  scheduledArrivalAt: DateTime
+  estimatedArrivalAt: DateTime
+  pickupReadyAt: DateTime
+  arrivalTerminal: String
+  flightStatus: String
+  dataSource: String, default='MOCK'
+  isSimulated: bool, default=true
+  createdAt: DateTime, default=now
+indexes:
+  flight_num_date_uq:
+    fields: flightNumber, flightDate
+    unique: true
+  flight_dest_arr_idx:
+    fields: destinationAirportCode, estimatedArrivalAt

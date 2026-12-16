@@ -42,57 +42,51 @@ AeroBot is accessible across every route via the floating trigger button in the 
 
 ```
 aeropool/
+├── backend/aeropool/            # Serverpod 4.2.0 (Dart 3.14.4) + PostgreSQL + Redis backend
+│   ├── aeropool_server/         # Relic HTTP REST API, ORM models (.spy.yaml), migrations, services, tests
+│   └── aeropool_client/         # Generated Serverpod client library
 ├── apps/
-│   ├── api/                     # Express REST backend + Prisma ORM + SQLite
-│   │   ├── prisma/              # Schema, migrations, deterministic seeds
-│   │   └── src/
-│   │       ├── controllers/     # Auth, flights, trips, pools, fallback, demo, rides
-│   │       ├── services/        # Matching, fare engine, guarantee, clock ticker
-│   │       └── middleware/      # Auth, Zod validation, CORS, error handling
-│   └── web/                     # Next.js 14 App Router (responsive desktop & mobile)
-│       ├── src/app/             # 19 routes (welcome, login, city, pools, demo, api/chat...)
-│       ├── src/components/      # AeroBot, TrustPanel, FlightStatusCard, GuaranteeShield...
-│       └── src/lib/             # Typed API client, session context, aerobot engine
+│   ├── web/                     # Next.js 14 App Router UI + BFF Serverpod/Upstash Gateway
+│   │   ├── src/app/             # UI routes + /api/v1/[...path], /api/chat, /api/health
+│   │   ├── src/components/      # AeroBot, TrustPanel, FlightStatusCard, GuaranteeShield...
+│   │   └── src/lib/             # Typed API client, Redis REST, Ratelimit, Serverpod gateway client
+│   └── api/                     # Legacy Express REST backend + Prisma + SQLite (rollback option)
 ├── packages/
 │   └── shared/                  # Domain schemas, TypeScript types, constants
-├── tests/                       # Vitest unit/integration tests & Playwright browser E2E suite
+├── tests/                       # Vitest suites, Playwright E2E, & live hybrid Serverpod verification
 └── public/
     └── redesign-screenshots/    # Multi-resolution screenshot gallery (1920x1080 to 390x844)
 ```
 
 ---
 
-## 🚀 Quick Start Guide
+## 🚀 Quick Start Guide (Hybrid Serverpod + PostgreSQL + Redis)
 
 ### Prerequisites
-- **Node.js** >= 18 (Tested on v26)
-- **npm** >= 9
+- **Node.js** >= 22 (Verified on v26.13.1) & **npm** >= 9
+- **Dart SDK** 3.14.4 + **Serverpod CLI** 4.2.0 + **Docker** (PostgreSQL 16 & Redis 6.2.6)
 
-### 1. Install Dependencies
+### 1. Start Dedicated PostgreSQL & Redis + Serverpod Backend
+```bash
+cd backend/aeropool/aeropool_server
+cp config/passwords.example.yaml config/passwords.yaml # set matching internalGatewaySecret
+docker compose up -d postgres redis                   # Postgres :8092, Redis :8093
+dart bin/main.dart --mode development --role maintenance --apply-migrations
+dart bin/main.dart --mode development                 # WebServer :8084, Health :8085
+```
+
+### 2. Configure & Run Next.js Frontend + Gateway
 ```bash
 npm install
+cp apps/web/.env.example apps/web/.env.local
+# Set BACKEND_PROVIDER=serverpod, SERVERPOD_BASE_URL=http://127.0.0.1:8084, SERVERPOD_INTERNAL_SECRET=<secret>
+npm run build --workspace=apps/web
+cd apps/web && npx next start -p 3000
 ```
+- **Web Interface & Gateway:** [http://localhost:3000](http://localhost:3000) (`/api/health`)
+- **Serverpod Landing & Readiness:** [http://127.0.0.1:8084](http://127.0.0.1:8084) (`/ready`)
 
-### 2. Configure Environment
-```bash
-cp .env.example .env
-cp .env.example apps/api/.env
-```
-
-*(Optional: Set `GEMINI_API_KEY` or `ANTHROPIC_API_KEY` in `apps/web/.env.local` to enable external LLM calls. If unset, AeroBot runs deterministically in offline demo mode).*
-
-### 3. Initialize & Seed Database
-```bash
-npm run db:migrate
-npm run db:seed
-```
-
-### 4. Run Development Servers
-```bash
-npm run dev
-```
-- **Web Interface:** [http://localhost:3000](http://localhost:3000)
-- **API Server:** [http://localhost:4000/api/v1](http://localhost:4000/api/v1)
+*(Rollback option: set `BACKEND_PROVIDER=legacy` in `apps/web/.env.local` and run `npm run dev:api`.)*
 
 ---
 

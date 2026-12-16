@@ -1,0 +1,11 @@
+config/passwords.yaml
+config/google_client_secret.json
+config/firebase_service_account_key.json
+config/production.yaml
+config/staging.yaml
+config/development.yaml
+config/test.yaml
+
+!lib/src/generated/**
+!web/**
+!.scloud/**

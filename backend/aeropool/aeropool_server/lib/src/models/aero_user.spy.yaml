@@ -1,0 +1,25 @@
+class: AeroUser
+table: aero_user
+fields:
+  externalId: String, unique
+  fullName: String
+  displayName: String
+  email: String, unique
+  verificationMethod: String
+  verificationStatus: String
+  verificationIsSimulated: bool, default=true
+  corporateDomain: String?
+  linkedinProfileUrl: String?
+  gender: String
+  genderPreference: String
+  luggageSize: String
+  luggageUnits: int, default=2
+  destinationZoneId: String?
+  rating: double, default=5.0
+  ratingIsSimulated: bool, default=true
+  completedRides: int, default=0
+  createdAt: DateTime, default=now
+  updatedAt: DateTime, default=now
+indexes:
+  aero_user_verif_status_idx:
+    fields: verificationStatus

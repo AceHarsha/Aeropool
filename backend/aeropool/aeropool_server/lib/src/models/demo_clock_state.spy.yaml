@@ -1,0 +1,8 @@
+class: DemoClockState
+table: demo_clock_state
+fields:
+  singletonKey: String, unique
+  mockNow: DateTime
+  activeScenario: String, default='SUCCESSFUL_POOL'
+  isClockAdvanced: bool, default=false
+  updatedAt: DateTime, default=now

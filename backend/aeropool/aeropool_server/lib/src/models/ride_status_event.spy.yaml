@@ -1,0 +1,11 @@
+class: RideStatusEvent
+table: ride_status_event
+fields:
+  externalId: String, unique
+  bookingRowId: int, relation(parent=ride_booking, onDelete=Cascade)
+  bookingId: String
+  status: String
+  createdAt: DateTime, default=now
+indexes:
+  ride_status_booking_created_idx:
+    fields: bookingId, createdAt

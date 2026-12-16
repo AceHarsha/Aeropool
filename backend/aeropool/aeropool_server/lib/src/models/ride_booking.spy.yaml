@@ -1,0 +1,41 @@
+class: RideBooking
+table: ride_booking
+fields:
+  externalId: String, unique
+  bookingReference: String, unique
+  userRowId: int, relation(parent=aero_user, onDelete=Cascade)
+  driverRowId: int?, relation(parent=ride_driver, onDelete=SetNull)
+  userId: String
+  pickupLocationName: String
+  dropLocationName: String
+  vehicleType: String
+  vehicleName: String
+  distanceKm: double
+  estimatedFarePaise: int
+  estimatedWaitMinutes: int
+  paymentMethod: String, default='CASH'
+  status: String, default='REQUESTED'
+  pickupLocationId: String?
+  dropLocationId: String?
+  idempotencyKey: String?
+  scheduledAt: DateTime?
+  quoteId: String?
+  driverId: String?
+  driverName: String?
+  driverRating: double?
+  vehicleModel: String?
+  vehiclePlate: String?
+  userRating: int?
+  cancelledAt: DateTime?
+  cancellationReason: String?
+  isSimulated: bool, default=true
+  createdAt: DateTime, default=now
+  updatedAt: DateTime, default=now
+indexes:
+  ride_booking_user_idx:
+    fields: userId
+  ride_booking_status_idx:
+    fields: status
+  ride_booking_user_idemp_uq:
+    fields: userId, idempotencyKey
+    unique: true

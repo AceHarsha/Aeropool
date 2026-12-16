@@ -28,3 +28,8 @@ apps/web/out/
 apps/web/dist-test.css
 apps/api/prisma/seed.js
 **/.idea/
+backend/aeropool/**/config/passwords.yaml
+backend/aeropool/**/.serverpod/
+backend/aeropool/**/.dart_tool/
+backend/aeropool/**/.scloud/
+backend/aeropool/**/pubspec_overrides.yaml

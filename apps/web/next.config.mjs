@@ -2,14 +2,6 @@
 const nextConfig = {
   reactStrictMode: true,
   transpilePackages: ['@aeropool/shared'],
-  async rewrites() {
-    return [
-      {
-        source: '/api/v1/:path*',
-        destination: 'http://127.0.0.1:4000/api/v1/:path*',
-      },
-    ];
-  },
   webpack: (config, { isServer, webpack }) => {
     if (!isServer) {
       config.resolve.fallback = {

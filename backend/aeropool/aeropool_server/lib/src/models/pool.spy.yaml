@@ -1,0 +1,27 @@
+class: Pool
+table: pool
+fields:
+  externalId: String, unique
+  poolCode: String, unique
+  createdByUserId: String
+  creatorUserRowId: int, relation(parent=aero_user, onDelete=Cascade)
+  airportCode: String
+  destinationZoneId: String
+  destinationZoneName: String
+  status: String
+  vehicleType: String, default='Standard sedan'
+  maxPassengers: int, default=4
+  luggageCapacityUnits: int, default=6
+  currentPassengers: int, default=0
+  estimatedPickupAt: DateTime
+  estimatedTotalFarePaise: int
+  estimatedIndividualFarePaise: int
+  baseSoloFarePaise: int
+  pickupZone: String
+  createdAt: DateTime, default=now
+  updatedAt: DateTime, default=now
+indexes:
+  pool_airport_zone_status_idx:
+    fields: airportCode, destinationZoneId, status
+  pool_pickup_idx:
+    fields: estimatedPickupAt

@@ -1,0 +1,21 @@
+class: FallbackOffer
+table: fallback_offer
+fields:
+  externalId: String, unique
+  userRowId: int, relation(parent=aero_user, onDelete=Cascade)
+  poolMemberRowId: int?, relation(parent=pool_member, onDelete=SetNull)
+  userId: String
+  poolMemberId: String?
+  tripId: String?
+  offerType: String
+  providerName: String
+  estimatedPricePaise: int
+  estimatedWaitMinutes: int
+  status: String
+  isSimulated: bool, default=true
+  offeredAt: DateTime, default=now
+  acceptedAt: DateTime?
+  reservationReference: String?
+indexes:
+  fallback_offer_user_idx:
+    fields: userId

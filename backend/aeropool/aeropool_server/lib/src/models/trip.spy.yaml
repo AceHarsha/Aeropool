@@ -1,0 +1,19 @@
+class: Trip
+table: trip
+fields:
+  externalId: String, unique
+  userRowId: int, relation(parent=aero_user, onDelete=Cascade)
+  flightRowId: int, relation(parent=flight, onDelete=Cascade)
+  userId: String
+  flightId: String
+  destinationZoneId: String
+  luggageSize: String
+  genderPreference: String
+  plannedAt: DateTime
+  guaranteeCutoffAt: DateTime
+  guaranteeEligible: bool
+  status: String, default='ACTIVE'
+  createdAt: DateTime, default=now
+indexes:
+  trip_user_idx:
+    fields: userId

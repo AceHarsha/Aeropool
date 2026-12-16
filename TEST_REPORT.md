@@ -1,104 +1,28 @@
-# AeroPool Comprehensive QA & Test Report
+# AeroPool Test & Verification Report
 
-**Evaluation Date:** November 28, 2026  
-**Product:** AeroPool — Flight-Synced Airport Ride Pooling & City Rides Prototype  
-**Event:** PromptWars x Echo Engineer's AI VIBEATHON 2026 Final Round  
-**Status:** **ALL TESTS PASSING (100%)**
-
----
-
-## 1. Executive Summary
-
-A comprehensive full-stack audit, core defect remediation, responsive desktop/tablet redesign, and AI booking chatbot integration were completed. All 51 Vitest unit/integration tests and all 8 Playwright E2E browser tests pass with zero regressions. The Next.js production build compiles cleanly across all 19 application routes.
-
-```
-+-------------------------------------------------------------------------+
-| Test Category             | Executed | Passed | Failed | Pass Rate      |
-+-------------------------------------------------------------------------+
-| Vitest Unit & Integration | 51       | 51     | 0      | 100%           |
-| Playwright Browser E2E    | 8        | 8      | 0      | 100%           |
-| TypeScript Typecheck      | 3 pkgs   | 3 pkgs | 0      | 100% (0 errors)|
-| Production Build          | 19 pages | 19     | 0      | 100%           |
-+-------------------------------------------------------------------------+
-```
+- **Branch:** `feature/serverpod-integration`
+- **Verification Date:** 2026-12-17
+- **Express State During Live Hybrid Verification:** **Disabled** (Port `4000` closed; 100% traffic served by Serverpod + PostgreSQL + Redis)
 
 ---
 
-## 2. Playwright Automated E2E Test Suite (`npm run test:e2e`)
+## 1. Automated Verification Summary
 
-Executed in headless Chrome against live Next.js (`http://localhost:3000`) and Express backend (`http://localhost:4000`):
-
-| Test Case | Scenario Description | Expected Outcome | Result |
-|---|---|---|:---:|
-| **E2E-01** | Seeded Demo Profiles (`/login`) | Aarav (AP101 BOM->DEL), Neha (AP999), and Riya (AP102) log in with 1 click; localStorage session populated | **PASS** |
-| **E2E-02** | Corporate vs Personal Email | Free email domains (`@gmail.com`) rejected with clear corporate eligibility message; valid work emails accepted | **PASS** |
-| **E2E-03** | Airport Pooling 6-Step Flow | Aarav completes setup -> flight sync -> pool radar -> trust review -> dynamic live fare split -> confirmation | **PASS** |
-| **E2E-04** | T-45 Fallback Guarantee | Neha (AP999) triggers 0 pool matches; advancing simulated clock past T-45 unlocks guaranteed solo cab and shuttle offers | **PASS** |
-| **E2E-05** | City Rides Everyday Mobility | User enters pickup & dropoff; instant vehicle quotes (Bike, Auto, Cab) render; ride booking persists to history | **PASS** |
-| **E2E-06** | Demo Control Center (`/demo`) | Clock advances by +15m and +45m; fixture reset restores default database and clock state seamlessly | **PASS** |
-| **E2E-07** | AeroBot AI Assistant | Floating launcher toggles modal; natural language slot extraction finds AP101 pool card; prompt injection defense blocks leaks | **PASS** |
-| **E2E-08** | Responsive Navigation | Desktop header navigation links visible on `>=768px`; mobile bottom bar visible on `<768px` and hidden on desktop | **PASS** |
-
----
-
-## 3. Vitest Unit & Integration Test Suite (`npm run test`)
-
-Total: **51 tests** across 5 test suites:
-
-1. **`tests/aerobot.test.ts` (6 tests):**
-   - Prompt injection defense against jailbreak instructions
-   - AP101 pool extraction with co-travellers and dynamic fare splitting
-   - AP999 zero-match T-45 fallback trigger
-   - T-45 Departure Guarantee rule explanation
-   - Everyday City Ride quotes and bookings
-   - Live cost splitting breakdown and 65% savings calculation
-2. **`tests/api-integration.test.ts` (11 tests):**
-   - Auth endpoints, token generation, and guest user provisioning
-   - Flight synchronization with 25-minute baggage claim buffer
-   - Pool matching algorithms (30-minute window, destination corridor)
-   - Dynamic live fare splitting (solo ₹1,000 -> ₹350 in 3-person pool)
-   - T-45 clock advancement and fallback acceptance
-   - Fixture reset to default scenario
-3. **`tests/business-rules.test.ts` (20 tests):**
-   - Reciprocal gender comfort rules (`ANY`, `SAME_GENDER`, `WOMEN_ONLY`)
-   - Luggage capacity constraints (sedan limit: 6 luggage units)
-   - Cutoff evaluation at exactly T-45 minutes before flight departure
-   - Integer paise precision and zero-rounding leakage
-4. **`tests/city-rides.test.ts` (13 tests):**
-   - 5 vehicle categories (Moto, Auto, Mini, Sedan, SUV)
-   - Seeded route matrix vs custom address distance estimations
-   - User-scoped idempotency keys and state transition lifecycle
-5. **`tests/graft-energy.test.ts` (1 test):**
-   - Graftcode WebSocket calculation integration
-
----
-
-## 4. Multi-Breakpoint Visual Verification
-
-The application was redesigned with a multi-column CSS grid (`max-w-7xl mx-auto`) and verified across 5 standard screen resolutions. All screenshots are archived in `public/redesign-screenshots/`:
-
-| Breakpoint | Target Device | Verified Screens | Layout Behavior |
+| Suite | Command | Scope | Result |
 |---|---|---|---|
-| **1920x1080** | Full HD Desktop | `/`, `/login`, `/city`, `/demo`, `/trip/new` | Full 12-column grid, zero letterboxing, split hero banner, full header navigation |
-| **1440x900** | MacBook Pro | `/`, `/login`, `/city`, `/demo`, `/trip/new` | Balanced multi-column cards, sticky sidebars, floating AeroBot bubble |
-| **1280x720** | Standard HD Laptop | `/`, `/login`, `/city`, `/demo`, `/trip/new` | Responsive scaling, accessible text contrasts, interactive demo controls |
-| **768x1024** | Tablet (iPad Portrait) | `/`, `/login`, `/city`, `/demo`, `/trip/new` | 2-column stacked layout, header navigation preserved, mobile bottom bar hidden |
-| **390x844** | Mobile (iPhone 14) | `/`, `/login`, `/city`, `/demo`, `/trip/new` | Mobile-optimized cards, bottom navigation bar active, full-width thumb touch targets |
-
-### AeroBot Visual Verifications:
-- `aerobot_desktop_pool.png`: AeroBot floating chat window on desktop with interactive AP101 pool card, co-traveller badges, and 1-tap "Join Pool" CTA.
-- `aerobot_desktop_t45.png`: AeroBot displaying T-45 Departure Guarantee explanation and solo cab / shuttle cards.
-- `aerobot_mobile_open.png`: AeroBot responsive mobile sheet with quick-reply chips and live messaging.
+| **Dart Analyzer** | `dart analyze` (`aeropool_server`) | Static types & lints across server/tests | **0 issues found** |
+| **Dart Unit & Serverpod Integration** | `dart test --reporter=expanded` | FareEngine, FlightService, MatchingEngine (`WOMEN_ONLY`/luggage/window), CityRideService, AeroRedisService (`429`/`503`/invalidation), AeroBotService (Gemini mock + injection defense), Greeting + full Serverpod `withServerpod` integration test | **10 / 10 passed** |
+| **Vitest Unit & API Parity** | `node scripts/test.mjs` | `gateway-security.test.ts` (`3`), `graft-energy.test.ts` (`1`), `city-rides.test.ts` (`13`), `api-integration.test.ts` (`11`), `business-rules.test.ts` (`20`), `aerobot.test.ts` (`6`) | **6 / 6 files passed (54 / 54 tests)** |
+| **TypeScript Typecheck** | `npm run typecheck` | `@aeropool/shared`, `@aeropool/api`, `@aeropool/web` | **0 errors** |
+| **Next.js Production Build** | `npm run build --workspace=apps/web` | 21 routes including `/api/v1/[...path]`, `/api/chat`, `/api/health` | **Compiled (18/18 static + 3 dynamic)** |
+| **Capacitor Mobile Export** | `NEXT_PUBLIC_API_BASE_URL=https://aeropool-orcin.vercel.app/api/v1 npm run build:mobile` | Android static bundle generation (`apps/web/out`) | **Compiled (18/18 static pages)** |
+| **Live Hybrid Verification** | `node tests/serverpod-hybrid-verify.mjs` | Live `/api/health`, `401` secret check, `403` `WOMEN_ONLY` bypass block, parallel concurrent `FOR UPDATE` race (`[200, 409]`), manipulated fare rejection (`9380` paise), `404` IDOR block, `/api/chat` -> Serverpod, live `aeropool:development:*` Redis keys | **7 / 7 checks passed** |
+| **Playwright Headless Browser E2E** | `node tests/e2e-playwright.mjs` | Seeded login, Sample Gmail, Aarav AP101 6-step pooling, Neha AP999 T-45 fallback, City Rides, Demo Control Center, AeroBot AI, Desktop/Mobile layout with Express OFF | **8 / 8 scenarios passed** |
 
 ---
 
-## 5. Defect Remediation & Verification Matrix
+## 2. Cloud Deployment & Remaining External Blockers
 
-| Defect ID | Description | Root Cause | Status | Verification |
-|---|---|---|:---:|---|
-| **BUG-CLOCK-01** | Static `--:--` clock display | `mockNow` was polled but lacked local 1-second ticker interval | **FIXED** | IST clock advances live every second in `Asia/Kolkata` with seconds display |
-| **BUG-LAYOUT-01** | Phone letterboxing on desktop screens | `max-w-md` was hardcoded on `<main>` root layout container | **FIXED** | Root container updated to `max-w-7xl px-4 sm:px-6 lg:px-8` with 12-col grids |
-| **BUG-AUTH-02** | Personal email domains accepted as corporate | Missing validation for free providers (`gmail.com`, `yahoo.com`) | **FIXED** | Rejected with clear corporate eligibility error banner |
-| **BUG-CITY-01** | Suspense / missing data flash in City Rides | `CITY_LOCATIONS` had un-memoized default state in `CityRides.tsx` | **FIXED** | Seeded with static `CITY_LOCATIONS` fallback and `<Suspense>` wrappers |
-| **BUG-AEROBOT-01** | Missing AI booking chatbot | Feature not yet implemented | **FIXED** | Implemented `AeroBot` with slot-filling, interactive cards, and prompt injection defense |
-| **BUG-DATE-01** | `RangeError: Invalid time value` in flight sync | `new Date(flight.scheduledDepartureAt)` with undefined date string | **FIXED** | Safe date parser with `isNaN` check and fallback cutoff calculation |
+1. **Upstash Dedicated Cloud Redis Database:** Authenticated CLI confirmed `Scam_Saathi` occupies the `1/1` free database quota on account `harshvardhan6282@gmail.com` (`"You cannot have more than 1 database(s). You can add a payment method to create more in pay as you go plan."`). All REST gateway client code and TLS native Redis integration are implemented and locally verified against `aeropool_redis`; live cloud cross-platform verification requires either provisioning a second free Upstash account or approving Pay-As-You-Go billing.
+2. **Serverpod Cloud Project Provisioning:** `scloud project list` currently contains only `scam-sathi-ai`. No dedicated `aeropool` project has been provisioned yet, and automatic provisioning without user approval is prohibited.
+3. **GitHub Push & Vercel Preview/Production:** Changes are committed locally on `feature/serverpod-integration` (`main` untouched). Remote push and Vercel deployment remain pending approval.

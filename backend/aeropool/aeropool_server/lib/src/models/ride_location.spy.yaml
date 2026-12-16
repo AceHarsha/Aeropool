@@ -1,0 +1,12 @@
+class: RideLocation
+table: ride_location
+fields:
+  externalId: String, unique
+  name: String, unique
+  address: String
+  area: String
+  city: String, default='Delhi NCR'
+  lat: double
+  lng: double
+  isPopular: bool, default=true
+  createdAt: DateTime, default=now

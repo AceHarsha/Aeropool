@@ -1,0 +1,22 @@
+name: aeropool_server
+description: AeroPool Serverpod backend providing ride matching, integer-paise fare splitting, PostgreSQL transactional bookings, T-45 departure guarantee, Redis rate limiting/caching, and AeroBot orchestration.
+version: 1.0.0
+
+environment:
+  sdk: '^3.12.2'
+
+resolution: workspace
+
+dependencies:
+  crypto: ^3.0.6
+  http: ^1.3.0
+  serverpod: 4.2.0
+  serverpod_cloud_storage: 4.2.0
+
+dev_dependencies:
+  lints: '>=3.0.0 <7.0.0'
+  serverpod_test: 4.2.0
+  test: ^1.25.5
+
+serverpod:
+  enable_development_notifications: false

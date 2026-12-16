@@ -1,0 +1,10 @@
+class: RideVehicle
+table: ride_vehicle
+fields:
+  code: String, unique
+  name: String
+  capacity: int
+  baseFarePaise: int
+  perKmPaise: int
+  platformFeePaise: int, default=0
+  waitMinutes: int

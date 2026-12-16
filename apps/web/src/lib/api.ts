@@ -521,8 +521,10 @@ class ApiClient {
       // primaryUrl fetch threw (network error / connection refused)
     }
 
-    // If primary failed or returned non-JSON (like Next.js HTML error on Vercel), try direct port 4000
-    if ((!res || !isJson) && !primaryUrl.includes(':4000')) {
+    const isGatewayResponse = res?.headers.get('x-aeropool-provider') != null;
+
+    // If primary failed with a network exception and we are not talking to the server gateway, try direct port 4000
+    if ((!res || !isJson) && !primaryUrl.includes(':4000') && !isGatewayResponse) {
       try {
         const directUrl = `http://127.0.0.1:4000/api/v1${path}`;
         const directRes = await fetch(directUrl, {
@@ -541,9 +543,11 @@ class ApiClient {
       } catch {}
     }
 
-    // If server is not responding with valid JSON (e.g. backend down or Vercel static deployment),
-    // use client-side mock fallback so the application NEVER crashes with "Failed to parse response"
+    // Only fall back to client-side mock when no backend responded with JSON (e.g. offline static mobile preview).
     if (!res || !isJson) {
+      if (isGatewayResponse) {
+        throw new Error('Backend gateway returned an unreadable response.');
+      }
       return this.handleMockFallback<T>(path, options);
     }
 
@@ -551,16 +555,12 @@ class ApiClient {
     try {
       data = await res.json();
     } catch {
-      return this.handleMockFallback<T>(path, options);
+      throw new Error('Failed to parse backend JSON response.');
     }
 
+    // Always surface authoritative backend 4xx/5xx validation, authorization, conflict, and rate-limit errors.
     if (!res.ok || !data.success) {
-      // If endpoint returned 404 or backend error, gracefully fall back to mock
-      try {
-        return this.handleMockFallback<T>(path, options);
-      } catch {
-        throw new Error(data.error?.message || `Request failed with status ${res.status}`);
-      }
+      throw new Error(data.error?.message || data.message || `Request failed with status ${res.status}`);
     }
 
     return data.data as T;

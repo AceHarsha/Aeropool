@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AeroPool — Serverpod Backend</title>
+  <style>
+    :root { color-scheme: light; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #F7FAFC;
+      color: #0B1730;
+      line-height: 1.5;
+    }
+    .wrap { max-width: 820px; margin: 48px auto; padding: 0 20px; }
+    .card {
+      background: #fff;
+      border: 1px solid #E2E8F0;
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 4px 20px rgba(11, 23, 48, 0.05);
+    }
+    .badge {
+      display: inline-block;
+      background: #EFF6FF;
+      color: #2563EB;
+      border: 1px solid #BFDBFE;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+    }
+    h1 { margin: 12px 0 8px; font-size: 28px; font-weight: 800; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin: 22px 0;
+    }
+    .tile {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 13px;
+    }
+    .tile strong { display: block; margin-bottom: 4px; color: #0B1730; }
+    .cta {
+      display: inline-block;
+      background: #2563EB;
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      padding: 10px 18px;
+      border-radius: 12px;
+      margin-right: 10px;
+    }
+    .secondary {
+      display: inline-block;
+      border: 1px solid #CBD5E1;
+      color: #0B1730;
+      text-decoration: none;
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: 12px;
+    }
+    .meta { font-size: 12px; color: #64748B; margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <span class="badge">SERVERPOD 4.2.0 · DART BACKEND</span>
+      <h1>AeroPool Mobility Engine</h1>
+      <p>Your airport arrival, sorted before you land. Flight-synced ride pooling, integer-paise fare splitting, T-45 departure guarantee, and City Rides running on Serverpod + PostgreSQL + Redis.</p>
+      <div class="grid">
+        <div class="tile"><strong>PostgreSQL + Serverpod ORM</strong>Transactional seat locking (`FOR UPDATE`), idempotent city bookings, and T-45 fallback persistence.</div>
+        <div class="tile"><strong>Upstash &amp; Native TLS Redis</strong>Atomic Lua rate limiting, AeroBot quota control, and bounded-TTL corridor metadata caching.</div>
+        <div class="tile"><strong>AeroBot AI Orchestration</strong>Gemini backend orchestration with deterministic NLU fallback and prompt-injection defense.</div>
+      </div>
+      <div>
+        <a class="cta" href="{{frontendUrl}}">Launch AeroPool Web App →</a>
+        <a class="secondary" href="/ready">Service Readiness JSON</a>
+      </div>
+      <p class="meta">Run mode: <code>{{runMode}}</code> · Served UTC: <code>{{servedAt}}</code> · External transport dispatch and flight feeds operate in simulated demo mode.</p>
+    </div>
+  </div>
+</body>
+</html>
