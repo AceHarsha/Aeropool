@@ -2,7 +2,8 @@
 
 - **Project Title:** AeroPool - Intelligent and Sustainable Urban Mobility
 - **Tagline:** Your airport arrival, sorted before you land.
-- **GitHub Branch:** `feature/serverpod-integration` (base commit on `main`: `4a9115e32dac868278eb9345313b3fee62a3e2ca`) — ready for remote push upon approval
+- **GitHub Repository:** `https://github.com/AceHarsha/Aeropool`
+- **GitHub Branch:** `main` (`origin/main` at `2e80c04`) and `feature/serverpod-integration` (local HEAD `2621f36`, ahead of `origin/main` by docs + report alignment)
 - **Vercel Frontend URL (Existing Production):** `https://aeropool-orcin.vercel.app/` (unmodified)
 - **Serverpod Cloud URL:** `NOT DEPLOYED` (pending new `aeropool` project provisioning approval & Upstash second free-tier or billing approval)
 

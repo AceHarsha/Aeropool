@@ -1,6 +1,7 @@
 # AeroPool Test & Verification Report
 
-- **Branch:** `feature/serverpod-integration`
+- **Repository:** `https://github.com/AceHarsha/Aeropool`
+- **Branch:** `main` / `feature/serverpod-integration` (`origin/main` at `2e80c04`)
 - **Verification Date:** 2026-12-17
 - **Express State During Live Hybrid Verification:** **Disabled** (Port `4000` closed; 100% traffic served by Serverpod + PostgreSQL + Redis)
 
@@ -25,4 +26,4 @@
 
 1. **Upstash Dedicated Cloud Redis Database:** Authenticated CLI confirmed `Scam_Saathi` occupies the `1/1` free database quota on account `harshvardhan6282@gmail.com` (`"You cannot have more than 1 database(s). You can add a payment method to create more in pay as you go plan."`). All REST gateway client code and TLS native Redis integration are implemented and locally verified against `aeropool_redis`; live cloud cross-platform verification requires either provisioning a second free Upstash account or approving Pay-As-You-Go billing.
 2. **Serverpod Cloud Project Provisioning:** `scloud project list` currently contains only `scam-sathi-ai`. No dedicated `aeropool` project has been provisioned yet, and automatic provisioning without user approval is prohibited.
-3. **GitHub Push & Vercel Preview/Production:** Changes are committed locally on `feature/serverpod-integration` (`main` untouched). Remote push and Vercel deployment remain pending approval.
+3. **GitHub Push & Vercel Preview/Production:** `origin/main` at `https://github.com/AceHarsha/Aeropool` includes `2e80c04`; remaining local commits (on `main` / `feature/serverpod-integration`) and Vercel Preview/Production environment linkage remain pending approval.
