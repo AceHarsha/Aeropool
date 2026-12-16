@@ -558,6 +558,11 @@ class ApiClient {
       throw new Error('Failed to parse backend JSON response.');
     }
 
+    const providerHeader = res.headers.get('x-aeropool-provider');
+    if (providerHeader !== 'serverpod' && data?.error?.code === 'LEGACY_BACKEND_UNAVAILABLE') {
+      return this.handleMockFallback<T>(path, options);
+    }
+
     // Always surface authoritative backend 4xx/5xx validation, authorization, conflict, and rate-limit errors.
     if (!res.ok || !data.success) {
       throw new Error(data.error?.message || data.message || `Request failed with status ${res.status}`);
